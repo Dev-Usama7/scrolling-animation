@@ -1,0 +1,259 @@
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const section = document.querySelector(".portfolio-second-container");
+  const totalSlides = 8; 
+
+  const variableLists = [
+    document.querySelector(".porfolio_headin-box"),
+    document.querySelector(".porfolo-para"),
+    document.querySelector(".general-tags-wrapper")
+  ];
+
+  function updateListHeight(list, slideIndex) {
+    if (!list) return;
+    const items = Array.from(list.children);
+    if (items.length === 0) return;
+
+    // 1. Get the Active Item
+    const safeIndex = Math.max(0, Math.min(slideIndex, items.length - 1));
+    const currentItem = items[safeIndex];
+
+    // 2. Measure Height (Includes our new padding-bottom buffer)
+    const currentHeight = currentItem.offsetHeight;
+
+    // 3. Measure Position from Top (This accounts for previous items' heights)
+    const offset = currentItem.offsetTop;
+
+    // 4. Update CSS Variables
+    list.style.setProperty("--list-height", `${currentHeight}px`);
+    list.style.setProperty("--list-offset", `-${offset}px`);
+  }
+
+  function onScroll() {
+    if (!section) return;
+
+    const rect = section.getBoundingClientRect();
+    const percent = -rect.top / (rect.height - window.innerHeight);
+    const clamped = Math.max(0, Math.min(percent, 1));
+    
+    // Calculate Index (0 to 7)
+    const index = Math.floor(clamped * (totalSlides - 0.05));
+
+    // Update Fixed Items
+    section.style.setProperty("--slide", index);
+
+    // Update Variable Items
+    variableLists.forEach(list => {
+      updateListHeight(list, index);
+    });
+  }
+
+  // Listeners
+  window.addEventListener("scroll", onScroll);
+  window.addEventListener("resize", onScroll);
+  
+  // Force update immediately
+  onScroll();
+  // Force update again after a moment (handles webflow font loading)
+  setTimeout(onScroll, 150);
+});
+</script>
+
+
+<style>
+/* =========================================
+   1. MAIN SCROLL SETUP (DESKTOP & LAPTOP)
+   ========================================= */
+.portfolio-second-container {
+  height: 800vh; 
+  position: relative;
+  --slide: 0; 
+}
+
+.portfoliocontent {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  
+  /* Flexbox Layout */
+  display: flex;
+  flex-direction: row; /* Side by Side on Desktop */
+  align-items: stretch; /* Force both sides to be full height */
+  justify-content: space-between;
+}
+
+/* --- LEFT SIDE (Text) --- */
+.portfolioleftside {
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Center text vertically */
+  flex-shrink: 0; /* Prevent text from shrinking */
+}
+
+/* --- RIGHT SIDE (Images) --- */
+.porfoliorightside {
+
+  height: 100%; /* Fill the 100vh */
+  
+  /* CRITICAL FIX FOR LAPTOP DISAPPEARANCE */
+  flex-shrink: 0; 
+  flex-grow: 0;
+  min-width: 300px; /* Ensure it never hits width: 0 */
+  
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Force Images to fill the Right Side Container */
+.porfoliorightside > img,
+.porfoliorightside > .portfolio_video {
+  transform: translateY(calc(var(--slide) * -100%));
+  transition: transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+  
+  height: 100% !important;
+  width: 100% !important;
+  flex: 0 0 100%;
+  object-fit: cover;
+}
+
+/* --- OTHER FIXED HEIGHT ITEMS --- */
+.accordian-number-box > *,
+.portfolio-video-box > * {
+  transform: translateY(calc(var(--slide) * -100%));
+  transition: transform 1s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+}
+
+/* Video Box Setup */
+.portfolio-video-box {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%; /* Changed to 100% to fill available space */
+  position: relative;
+}
+.portfolio-video-box > * {
+  height: 100%; width: 100%; flex: 0 0 100%; object-fit: cover;
+}
+.accordian-number-box { height: 64px; overflow: hidden !important; flex-shrink: 0; }
+.accordian-number-box > * { display: block; flex-shrink: 0; }
+
+
+/* =========================================
+   2. VARIABLE HEIGHT ITEMS (Headings, Tags)
+   ========================================= */
+
+.porfolio_headin-box,
+div.porfolo-para,
+.general-tags-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0px !important; 
+  overflow: hidden;
+  position: relative; 
+  height: var(--list-height, auto); 
+  transition: height 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.porfolio_headin-box > *,
+div.porfolo-para > p,
+.general-tags-wrapper > .tag-wraper-inner {
+  transform: translateY(var(--list-offset, 0px));
+  transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+  will-change: transform;
+  
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  padding-top: 2px;
+  padding-bottom: 8px;
+  /* Buffer for font tails */
+
+
+  
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.general-tags-wrapper > .tag-wraper-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px; 
+  align-items: flex-start;
+  height: auto;
+}
+
+/* Spacing */
+.porfolio_headin-box { margin-bottom: 12px; } 
+div.porfolo-para { margin-top: 12px; }
+
+.portfolio-video-box {
+    height: 198px !important;
+
+}
+/* =========================================
+   3. MOBILE & TABLET OVERRIDES
+   ========================================= */
+@media screen and (max-width: 991px) {
+    .accordian-number-box {
+        height: 50px;
+    }
+}
+
+
+@media (max-width: 767px) {
+  /* Stack Vertical */
+  .portfoliocontent {
+    flex-direction: column;
+    justify-content: center;
+
+  }
+
+  .portfolioleftside {
+    width: 100%;
+    height: auto;
+
+  }
+  
+  /* Number Size Adjust */
+  .accordian-number-box { height: 60px; }
+
+  /* MOBILE IMAGE FIX: Force fixed height to prevent gaps */
+  .porfoliorightside {
+    width: 100%;
+    /* Use 40vh or 50vh - stick to one value */
+    height: 40vh !important; 
+    min-height: 300px; /* Safety min height */
+    
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+  
+  /* Ensure images fill that 40vh exactly */
+  .porfoliorightside > img {
+    height: 100% !important;
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 767px) {
+
+  .portfolio-video-box {
+  margin-bottom: 20px;
+  }
+  /* Slightly taller image on phones if needed */
+  .porfoliorightside {
+    height: 45vh !important;
+  }
+      .formheading h2 {
+        font-size: 32px !important;
+    }
+}
+</style>
